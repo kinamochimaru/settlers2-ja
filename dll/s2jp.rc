@@ -1,0 +1,27 @@
+#include <winver.h>
+1 10 "patch.bin"
+2 10 "subs.bin"
+1 VERSIONINFO
+FILEVERSION {V4}
+PRODUCTVERSION {V4}
+FILEOS 0x40004L
+FILETYPE VFT_DLL
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041104B0"
+    BEGIN
+      VALUE "CompanyName", "settlers2-ja"
+      VALUE "ProductName", "The Settlers II Gold Edition 日本語化パッチ（非公式）"
+      VALUE "FileDescription", "The Settlers II Gold Edition 日本語化パッチ（非公式）"
+      VALUE "FileVersion", "{VER}"
+      VALUE "ProductVersion", "{VER}"
+      VALUE "InternalName", "settlers2-ja"
+      VALUE "OriginalFilename", "winmm.dll"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0411, 1200
+  END
+END
