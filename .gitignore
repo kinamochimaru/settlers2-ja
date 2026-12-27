@@ -1,0 +1,20 @@
+out/
+release/
+winmm.dll
+original/
+__pycache__/
+*.pyc
+# 訳文は配布用の DLL にだけ入れる
+translation/text.py
+translation/readme_ja.py
+translation/subs_ja.py
+# 原作のファイルを誤って入れないため
+*.EXE
+*.DAT
+*.IDX
+*.ENG
+*.GER
+*.WLD
+*.LST
+*.LBM
+*.gog
