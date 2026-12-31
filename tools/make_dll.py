@@ -51,10 +51,10 @@ def audit(name, old, ops):
 
 def crlf(p): return open(p, encoding='utf-8').read().replace('\r\n', '\n').replace('\n', '\r\n')
 
-def make_patch(src):
+def make_patch(src, speed):
     u = lambda *a: struct.pack('<%dI' % len(a), *a)
     with tempfile.TemporaryDirectory() as t:
-        chars = build.build(src, t)
+        chars = build.build(src, t, speed)
         fonts = b''; files = []; data = bytearray(); bad = []
         for r, _, fs in sorted(os.walk(t)):
             for f in sorted(fs):
@@ -74,8 +74,10 @@ def make_patch(src):
     head = b''.join(fonts) + b''.join(files); at = 20 + len(head)
     return b'S2JP' + u(len(files), len(fonts), at, at + len(data)) + head + bytes(data), len(files), chars
 
-def main(src, ver, outdir):
-    pat, nf, chars = make_patch(src)
+KINDS = [('日本語化のみ', False), ('早送り強化', True)]          # zip の中のフォルダの名前
+
+def make_dll(src, ver, outdir, speed):
+    pat, nf, chars = make_patch(src, speed)
     names = open(os.path.join(DLL, 'exports.txt')).read().split()
     v = (ver.split('.') + ['0'] * 4)[:4]
     os.makedirs(outdir, exist_ok=True); out = os.path.abspath(os.path.join(outdir, 'winmm.dll'))
@@ -106,13 +108,17 @@ def main(src, ver, outdir):
             's2jp.o', 'smksub.o', 'proxy.o', 'res.o', 'winmm.def')
     b = open(out, 'rb').read()
     print('%s  %d bytes  files=%d chars=%d patch=%d\nSHA256 %s' % (out, len(b), nf, chars, len(pat), hashlib.sha256(b).hexdigest()))
+    return b
+
+def main(src, ver, outdir):
+    dlls = {k + '/winmm.dll': make_dll(src, ver, os.path.join(outdir, k), sp) for k, sp in KINDS}
     D = os.path.join(ROOT, 'dist_files', ''); z = os.path.join(outdir, 'Settlers2_JP_v%s.zip' % ver)
-    items = {'winmm.dll': b,
+    items = {**dlls,
              '説明書.txt': b'\xef\xbb\xbf' + crlf(D+'説明書.txt').replace('{VERSION}', 'v' + ver).encode(),
              'ライセンス.txt': b'\xef\xbb\xbf' + crlf(D+'ライセンス.txt').encode()}
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
         for k in items:
-            i = zipfile.ZipInfo('Settlers2_JP/' + k, (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
+            i = zipfile.ZipInfo('Settlers2_JP/' + k, (2026, 12, 31, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
             f.writestr(i, items[k])
     b = open(z, 'rb').read()
     print('%s  %d bytes\nSHA256 %s' % (z, len(b), hashlib.sha256(b).hexdigest()))

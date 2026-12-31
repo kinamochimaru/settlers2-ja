@@ -231,4 +231,39 @@ top_hook:
     add eax,2
     mov [ebp-0x32],ax
     ret
+; ---- V key: 1 -> 2 -> 3 -> 4 -> 1 (Shift+V or a cheat speed goes back to 1)
+; eax=current speed bl=modifier keys -> ax=new speed
+speed_hook:
+    test bl,3
+    jnz .normal
+    cmp eax,4
+    jae .normal
+    inc eax
+    ret
+.normal:
+    xor eax,eax
+    inc eax
+    ret
+; ---- one running soldier per step of speed (max 3); high word of edi = icons left
+icon_hook:
+    dec eax
+    jle .none
+    cmp eax,3
+    jbe .set
+    mov eax,3
+.set:
+    movzx edi,di
+    shl eax,16
+    or edi,eax
+    jmp 0x488f8
+.none:
+    jmp 0x48920
+icon_next:
+    call 0x50480
+    sub edi,0x10000
+    test edi,0xffff0000
+    jnz .again
+    jmp 0x48920
+.again:
+    jmp 0x488f8
 hook_end:

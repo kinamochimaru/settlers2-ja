@@ -1,14 +1,21 @@
 # The Settlers II Gold Edition 日本語化パッチ
 
-DOS 版『The Settlers II: Gold Edition』（GOG 版）を日本語で遊べるようにする、非公式のファンメイドのパッチです。原作の画面と雰囲気をそのままに、文字だけを日本語にします。
+DOS 版『The Settlers II: Gold Edition』（GOG 版）を日本語で遊べるようにする、非公式のファンメイドのパッチです。原作の画面と雰囲気をそのままに、文字を日本語にします。早送りを強化した版も選べます。
 
 > 開発元・販売元（Blue Byte、Ubisoft、GOG）とは関係ありません。
 
 ## 使い方
 
 1. [Releases](../../releases) から `Settlers2_JP_v*.zip` をダウンロードして展開します。
-2. 中の `winmm.dll` を、ゲームのフォルダの中の `DOSBOX` フォルダ（`DOSBox.exe` がある所）に置きます。
+2. 下の表から好きな版を選び、そのフォルダの `winmm.dll` を、ゲームのフォルダの中の `DOSBOX` フォルダ（`DOSBox.exe` がある所）に置きます。
 3. いつもどおりゲームを起動し、黒い画面で `1` を押します。
+
+| フォルダ | 内容 |
+|---|---|
+| `日本語化のみ` | 文字を日本語にするだけです。遊び方は原作のままです |
+| `早送り強化` | 日本語化に加えて、V キーの早送りを 2 倍・3 倍・4 倍から選べます（原作は 2 倍だけ） |
+
+セーブデータは共通なので、途中で入れ替えられます。
 
 外すときは、`DOSBOX` フォルダの `winmm.dll` を消すだけです。元のゲームのファイルは書き換えません。詳しくは、zip の中の `説明書.txt` を見てください。
 
@@ -25,7 +32,7 @@ DOS 版『The Settlers II: Gold Edition』（GOG 版）を日本語で遊べる�
 ## 確かめていないこと
 
 - 各章を最後まで通して遊ぶテスト
-- 2 人で遊ぶモード、1024×768 以外の解像度でのゲーム中の表示
+- 2 人で遊ぶモード
 
 不具合や不自然な訳は、[Issues](../../issues) で教えてください。画面の画像があると助かります。
 
@@ -67,7 +74,7 @@ DOS 版『The Settlers II: Gold Edition』（GOG 版）を日本語で遊べる�
 組み立てに必要なもの: Python 3.10 以上、[NASM](https://www.nasm.us/)、MinGW-w64（32 ビット）、`pip install freetype-py`
 
 ```
-python tools/make_dll.py "C:\GOG Games\The Settlers 2 GOLD" 0.9.0 release
+python tools/make_dll.py "C:\GOG Games\The Settlers 2 GOLD" 0.9.2 release
 ```
 
 ## ライセンスとクレジット

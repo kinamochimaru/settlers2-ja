@@ -35,7 +35,10 @@ def wrap(s, cols=38):
         out.append(line.rstrip())
     return '\n'.join(out)
 
-def build(src, out):
+SPEED_KEYS = ('早送りのオン/オフ', '早送り（2倍・3倍・4倍・通常）\nSHIFT-V:....早送りをやめる')
+
+def build(src, out, speed=False):
+    """speed=True なら、V キーの早送りを 2・3・4 倍にする（早送り強化版）。"""
     rd = lambda p: open(os.path.join(src, p), 'rb').read()
     def wr(p, b):
         q = os.path.join(out, p); os.makedirs(os.path.dirname(q), exist_ok=True); open(q, 'wb').write(b)
@@ -45,7 +48,12 @@ def build(src, out):
 
     # ---- 文章
     plain = {'DATA/ONLINE/HELP%04d.ENG' % k: s + '\r\n' for k, s in M.HELP.items()}
-    plain['DATA/TXT2/KEYS.ENG'] = M.KEYS.replace('\n', '\r\n')
+    keys = M.KEYS; T = {f: dict(d) for f, d in M.T.items()}
+    if speed:                                         # 早送り強化版: キーの説明と、メニュー左下の版の名前
+        assert keys.count(SPEED_KEYS[0]) == 1; keys = keys.replace(*SPEED_KEYS)
+        hit = [(f, i) for f, d in T.items() for i, s in d.items() if '非公式日本語版 v' in s]
+        assert len(hit) == 1; f, i = hit[0]; T[f][i] = T[f][i].replace('日本語版 v', '日本語 v') + '+'   # 欄の幅に収める
+    plain['DATA/TXT2/KEYS.ENG'] = keys.replace('\n', '\r\n')
     plain['README.TXT'] = wrap(README).replace('\n', '\r\n')
     for k in range(22):
         p = 'DATA/TXT2/CREDIT%02d.ENG' % k
@@ -57,7 +65,7 @@ def build(src, out):
     cpath = os.path.join(ROOT, 'translation', 'codes.json'); codes = json.load(open(cpath, encoding='utf-8'))
     assert codes[:len(NOHEAD+NOTAIL)] == list(NOHEAD+NOTAIL)
     old = len(codes)
-    for s in [s for f in M.T.values() for s in f.values()] + list(plain.values()) + list(M.MAPN.values()):
+    for s in [s for f in T.values() for s in f.values()] + list(plain.values()) + list(M.MAPN.values()):
         for ch in s:
             if ord(ch) > 126 and ch not in ONEBYTE and ch not in codes: codes.append(ch)
     if len(codes) != old: json.dump(codes, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
@@ -71,7 +79,7 @@ def build(src, out):
             else: o += bytes([0x81 + ix[ch]//94, 0xA1 + ix[ch] % 94])
         return o
     fmt = lambda x: re.findall(r'%[-0-9.]*l?[a-zA-Z]', x)
-    for f, tr in M.T.items():
+    for f, tr in T.items():
         b = rd('DATA/' + f); cnt, unk, _ = struct.unpack_from('<HHI', b, 2)
         off = struct.unpack_from('<%dI' % cnt, b, 10)
         ss = {i: b[10+o:b.find(b'\0', 10+o)] for i, o in enumerate(off) if o}
@@ -118,6 +126,12 @@ def build(src, out):
     jump(JMP, 0x59a25, 'wrap_hook')                   # 長文の折り返し
     jump(CALL, 0x50cd8, 'pitch_hook'); jump(CALL, 0x507f7, 'pitch_hook')   # 見出しの行間
     jump(CALL, 0x59bd9, 'top_hook', 7)                # 長文の 1 行目の位置
+    if speed:                                         # 早送り（V）: 2倍→3倍→4倍→通常。0x44315 からの 4 バイトは再配置されるので触らない
+        assert exe[0x93400+0x4430d-0x10000:0x93400+0x44315-0x10000] == bytes.fromhex('83f801745666c705')
+        jump(CALL, 0x4430d, 'speed_hook', 6); put(0x44313, b'\x66\xa3')
+        put(0x44319, JMP + struct.pack('<i', 0x44003-0x4431e) + b'\x90\x90')
+        assert exe[0x93400+0x488f3-0x10000:0x93400+0x488f8-0x10000] == bytes.fromhex('83f8017e28')
+        jump(JMP, 0x488f3, 'icon_hook'); jump(JMP, 0x4891b, 'icon_next')   # 早送りの印を倍率の分だけ並べる
     size = struct.pack('<I', 0x387 + 4*n)             # フォントの入れ物の大きさ
     put(0x8a16c, size); put(0x23742, size)
     put(0x59d42, struct.pack('<I', LINE)); put(0x59d48, struct.pack('<I', LINE))
